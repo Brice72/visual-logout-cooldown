@@ -1,12 +1,15 @@
 # Visual Logout Cooldown
 
-A RuneLite plugin that draws a thin bar and a tick count inside the logout button.
-Seconds are optional. Each indicator can be toggled independently. The bar color
-and opacity are configurable.
+Shows a combat countdown beside Logout on the rating screen and in the World
+Switcher. The small door icon and the favorite world buttons stay unobstructed.
 
-The countdown estimates 16 game ticks (9.6 seconds) from the last hit or block
-on your character. It disappears at zero. The server decides when you can log out.
+The timer estimates 16 game ticks (9.6 seconds) from the last hit or block.
+A green check replaces the counter when the estimate reaches zero. The server
+decides when you can log out.
 
+Toggle ticks, seconds, the progress bar and the check independently. When both
+counters are enabled, ticks appear above seconds. The bar color and opacity
+are configurable.
 ## Build
 
 Run `gradle clean build` with JDK 11 and Gradle 8.14.3.

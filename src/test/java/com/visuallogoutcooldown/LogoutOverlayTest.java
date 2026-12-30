@@ -3,6 +3,7 @@ package com.visuallogoutcooldown;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import net.runelite.client.ui.FontManager;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -13,7 +14,7 @@ public class LogoutOverlayTest
     @Test
     public void openingLogoutMidwayShowsOnlyTheRemainingTicks()
     {
-        LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {});
+        LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {}, null);
         overlay.restart(100);
         assertEquals(8, overlay.remaining(108));
         assertEquals(5, overlay.remaining(111));
@@ -23,7 +24,7 @@ public class LogoutOverlayTest
     @Test
     public void newHitRestartsTheFullDelay()
     {
-        LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {});
+        LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {}, null);
         assertEquals(0, overlay.remaining(100));
         overlay.restart(100);
         assertEquals(16, overlay.remaining(100));
@@ -36,23 +37,54 @@ public class LogoutOverlayTest
         assertEquals(0, overlay.remaining(141));
     }
 
+    private static final Rectangle PANEL = new Rectangle(40, 10, 190, 260);
+
     @Test
-    public void countersAndBarAreIndependent()
+    public void standardAndRatingScreensKeepTheNativeButtonClear()
     {
-        for (int mask = 0; mask < 8; mask++)
-        {
-            LogoutConfig config = settings(mask);
-            for (int ticks = 0; ticks <= 16; ticks++)
-            {
-                assertEquals(ticks == 0 ? 0 : mask, visibleParts(config, ticks, 174));
-            }
-        }
+        verify(new Rectangle(63, 70, 144, 36), 260, false);
+        verify(new Rectangle(63, 128, 144, 36), 260, false);
+        verify(new Rectangle(40, 54, 190, 202), 232, false);
     }
 
     @Test
-    public void narrowButtonsKeepTheLabelClear()
+    public void switcherLeavesTheDoorAndFavouritesClear()
     {
-        assertEquals(4, visibleParts(settings(7), 16, 90));
+        Rectangle door = new Rectangle(207, 239, 21, 30);
+        verify(door, 260, true);
+        verify(door, 232, true);
+        verify(new Rectangle(40, 209, 190, 61), 232, true);
+    }
+
+    private static void verify(Rectangle button, int width, boolean switcher)
+    {
+        int slot = LogoutOverlay.slotX(button, PANEL, width, switcher);
+        assertTrue(slot >= 0 && slot + 18 <= width);
+        BufferedImage mark = new BufferedImage(12, 12, BufferedImage.TYPE_INT_ARGB);
+        mark.setRGB(6, 6, 0xff00ff00);
+        BufferedImage image = new BufferedImage(width, 280, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        try
+        {
+            g.setFont(FontManager.getRunescapeSmallFont());
+            g.setBackground(new java.awt.Color(0, true));
+            for (int mask = 0; mask < 16; mask++)
+            {
+                LogoutConfig config = settings(mask);
+                for (int ticks = 0; ticks <= 16; ticks++)
+                {
+                    g.clearRect(0, 0, width, 280);
+                    LogoutOverlay.paint(g, button, PANEL, width, switcher, ticks, config, mark);
+                    int expected = ticks == 0 ? mask & 8 : mask & 7;
+                    assertEquals("ticks=" + ticks + " mask=" + mask, expected,
+                        visibleParts(image, button, switcher, slot, config));
+                }
+            }
+        }
+        finally
+        {
+            g.dispose();
+        }
     }
 
     private static LogoutConfig settings(int mask)
@@ -62,41 +94,47 @@ public class LogoutOverlayTest
             public boolean ticks() { return (mask & 1) != 0; }
             public boolean seconds() { return (mask & 2) != 0; }
             public boolean bar() { return (mask & 4) != 0; }
+            public boolean checkmark() { return (mask & 8) != 0; }
         };
     }
 
-    private static int visibleParts(LogoutConfig config, int ticks, int width)
+    private static int visibleParts(BufferedImage image, Rectangle button, boolean switcher,
+        int slot, LogoutConfig config)
     {
-        Rectangle button = new Rectangle(10, 10, width, 36);
-        BufferedImage image = new BufferedImage(width + 20, 56, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D graphics = image.createGraphics();
-        try
-        {
-            LogoutOverlay.paint(graphics, button, ticks, config);
-        }
-        finally
-        {
-            graphics.dispose();
-        }
-
         int parts = 0;
+        int center = button.y + button.height / 2;
         for (int y = 0; y < image.getHeight(); y++)
         {
             for (int x = 0; x < image.getWidth(); x++)
             {
-                if (image.getRGB(x, y) == 0)
+                int pixel = image.getRGB(x, y);
+                if (pixel == 0)
                 {
                     continue;
                 }
-                assertTrue(button.contains(x, y));
-                if (y >= 40)
+                if (switcher)
+                {
+                    assertTrue(!PANEL.contains(x, y));
+                }
+                if (y == (switcher ? center + 12 : button.y + button.height - 5)
+                    || y == (switcher ? center + 13 : button.y + button.height - 4))
                 {
                     parts |= 4;
+                    continue;
+                }
+                assertTrue(x >= slot && x < slot + 18);
+                assertTrue(!button.contains(x, y));
+                if (pixel == 0xff00ff00)
+                {
+                    parts |= 8;
+                }
+                else if (config.seconds() && (!config.ticks() || y >= center))
+                {
+                    parts |= 2;
                 }
                 else
                 {
-                    assertTrue(Math.abs(x - button.getCenterX()) >= 38);
-                    parts |= x < button.getCenterX() ? 1 : 2;
+                    parts |= 1;
                 }
             }
         }
