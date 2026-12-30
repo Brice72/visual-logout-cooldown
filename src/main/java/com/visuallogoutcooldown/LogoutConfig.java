@@ -35,4 +35,8 @@ public interface LogoutConfig extends Config
     @ConfigItem(position = 5, keyName = "tabBar", name = "Logout tab bar",
         description = "Show a vertical cooldown bar on the left edge of the Logout tab")
     default boolean tabBar() { return false; }
+
+    @ConfigItem(position = 6, keyName = "pvpOnly", name = "Display in PvP Zones only",
+        description = "Hide all indicators outside the Wilderness and other PvP areas")
+    default boolean pvpOnly() { return false; }
 }

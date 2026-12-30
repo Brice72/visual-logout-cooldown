@@ -10,6 +10,7 @@ import javax.inject.Inject;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.ui.FontManager;
@@ -72,6 +73,12 @@ final class LogoutOverlay extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
+        if (config.pvpOnly() && !inPvpZone(client.getVarbitValue(VarbitID.INSIDE_WILDERNESS),
+            client.getVarbitValue(VarbitID.PVP_AREA_CLIENT)))
+        {
+            return null;
+        }
+
         int ticks = remaining(client.getTickCount());
         if (ticks > 0 && config.tabBar())
         {
@@ -112,6 +119,11 @@ final class LogoutOverlay extends Overlay
         paint(graphics, button.getBounds(), panel.getBounds(), client.getCanvasWidth(),
             switcher, ticks, config, check);
         return null;
+    }
+
+    static boolean inPvpZone(int wilderness, int pvpArea)
+    {
+        return wilderness == 1 || pvpArea == 1;
     }
 
     private Widget logoutTab()

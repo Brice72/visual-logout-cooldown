@@ -18,6 +18,9 @@ decides when you can log out.
 - Turn off **Ready checkmark** to hide the check when the timer expires.
 - Enable **Logout tab bar** to see the timer on the left edge of the door tab
   while another panel is open. This option is off by default.
+- **Display in PvP Zones only** hides all indicators outside the Wilderness
+  and other PvP areas. It is off by default. Leaving a PvP area does not
+  reset the timer.
 
 ## Development
 

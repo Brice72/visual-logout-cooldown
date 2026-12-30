@@ -12,6 +12,16 @@ import static org.junit.Assert.assertTrue;
 public class LogoutOverlayTest
 {
     @Test
+    public void pvpFilterIsOptionalAndRecognizesBothZoneFlags()
+    {
+        assertTrue(!new LogoutConfig() {}.pvpOnly());
+        assertTrue(!LogoutOverlay.inPvpZone(0, 0));
+        assertTrue(LogoutOverlay.inPvpZone(1, 0));
+        assertTrue(LogoutOverlay.inPvpZone(0, 1));
+        assertTrue(LogoutOverlay.inPvpZone(1, 1));
+    }
+
+    @Test
     public void openingLogoutMidwayShowsOnlyTheRemainingTicks()
     {
         LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {}, null);
