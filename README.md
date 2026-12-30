@@ -1,22 +1,22 @@
 # Visual Logout Cooldown
 
-Shows a combat countdown beside Logout on the rating screen and in the World
-Switcher. The small door icon and the favorite world buttons stay unobstructed.
-
-The timer estimates 16 game ticks (9.6 seconds) from the last hit or block.
-A green check replaces the counter when the estimate reaches zero. The server
+Shows the estimated combat logout delay beside the Logout button, including
+in the World Switcher. A hit or block on your character starts a 16-tick timer
+(9.6 seconds). A green check means the estimate has expired. The server
 decides when you can log out.
 
-Toggle ticks, seconds, the progress bar and the check independently. When both
-counters are enabled, ticks appear above seconds. The bar color and opacity
-are configurable.
-## Build
+## Settings
 
-Run `gradle clean build` with JDK 11 and Gradle 8.14.3.
-The tests run without launching RuneLite. The plugin JAR is written to `build/libs/`.
+- Show ticks, seconds or both. Ticks appear above seconds.
+- Set the color and opacity of the progress bar or turn it off.
+- Turn off **Ready checkmark** to hide the check when the timer expires.
+- Enable **Logout tab bar** to see the timer on the left edge of the door tab
+  while another panel is open. This option is off by default.
 
 ## Development
 
-Run `gradle run` to launch RuneLite in developer mode with the plugin loaded.
-Settings, cache and sessions use a separate `.dev-home/` directory.
-The client connects to live services. The unit tests require no game account.
+Use JDK 11 and Gradle 8.14.3.
+
+- `gradle clean build` runs the unit tests and writes the JAR to `build/libs/`.
+- `gradle run` launches RuneLite in developer mode with a separate profile in
+  `.dev-home/`. This starts a live client.

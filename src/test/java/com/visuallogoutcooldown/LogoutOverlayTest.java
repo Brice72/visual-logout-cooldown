@@ -37,6 +37,28 @@ public class LogoutOverlayTest
         assertEquals(0, overlay.remaining(141));
     }
 
+    @Test
+    public void tabBarStaysOnTheLeftEdgeAndShrinksDownward()
+    {
+        assertTrue(!new LogoutConfig() {}.tabBar());
+        Rectangle tab = new Rectangle(5, 4, 33, 36);
+        for (int ticks = 0; ticks <= 16; ticks++)
+        {
+            BufferedImage image = new BufferedImage(44, 44, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            LogoutOverlay.paintTabBar(g, tab, ticks, java.awt.Color.RED);
+            g.dispose();
+            for (int y = 0; y < 44; y++)
+            {
+                for (int x = 0; x < 44; x++)
+                {
+                    boolean filled = (x == 6 || x == 7) && y >= 38 - 2 * ticks && y < 38;
+                    assertEquals(filled, image.getRGB(x, y) != 0);
+                }
+            }
+        }
+    }
+
     private static final Rectangle PANEL = new Rectangle(40, 10, 190, 260);
 
     @Test

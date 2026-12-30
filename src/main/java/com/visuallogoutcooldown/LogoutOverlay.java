@@ -50,9 +50,7 @@ final class LogoutOverlay extends Overlay
         this.config = config;
         this.sprites = sprites;
         setPosition(OverlayPosition.DYNAMIC);
-        setLayer(OverlayLayer.MANUAL);
-        drawAfterInterface(InterfaceID.LOGOUT);
-        drawAfterInterface(InterfaceID.WORLDSWITCHER);
+        setLayer(OverlayLayer.ABOVE_WIDGETS);
     }
 
     void restart(int tick)
@@ -75,6 +73,15 @@ final class LogoutOverlay extends Overlay
     public Dimension render(Graphics2D graphics)
     {
         int ticks = remaining(client.getTickCount());
+        if (ticks > 0 && config.tabBar())
+        {
+            Widget tab = logoutTab();
+            if (tab != null && !tab.isHidden())
+            {
+                paintTabBar(graphics, tab.getBounds(), ticks, config.color());
+            }
+        }
+
         if (ticks == 0 && !config.checkmark())
         {
             return null;
@@ -86,9 +93,13 @@ final class LogoutOverlay extends Overlay
         {
             button = client.getWidget(InterfaceID.Worldswitcher.LOGOUT);
         }
+        if (button == null || button.isHidden() || button.getOpacity() == 255)
+        {
+            return null;
+        }
         Widget panel = client.getWidget(switcher
             ? InterfaceID.Worldswitcher.UNIVERSE : InterfaceID.Logout.UNIVERSE);
-        if (button == null || button.isHidden() || button.getOpacity() == 255 || panel == null)
+        if (panel == null || panel.isHidden())
         {
             return null;
         }
@@ -101,6 +112,32 @@ final class LogoutOverlay extends Overlay
         paint(graphics, button.getBounds(), panel.getBounds(), client.getCanvasWidth(),
             switcher, ticks, config, check);
         return null;
+    }
+
+    private Widget logoutTab()
+    {
+        switch (client.getTopLevelInterfaceId())
+        {
+            case InterfaceID.TOPLEVEL:
+                return client.getWidget(InterfaceID.Toplevel.STONE10);
+            case InterfaceID.TOPLEVEL_OSRS_STRETCH:
+                return client.getWidget(InterfaceID.ToplevelOsrsStretch.STONE10);
+            case InterfaceID.TOPLEVEL_PRE_EOC:
+                return client.getWidget(InterfaceID.ToplevelPreEoc.STONE10);
+            default:
+                return null;
+        }
+    }
+
+    static void paintTabBar(Graphics2D g, Rectangle tab, int ticks, Color color)
+    {
+        if (ticks <= 0 || tab.width < 12 || tab.height < 12)
+        {
+            return;
+        }
+        int height = Math.max(1, (tab.height - 4) * ticks / DURATION);
+        g.setColor(color);
+        g.fillRect(tab.x + 1, tab.y + tab.height - 2 - height, 2, height);
     }
 
     // The switcher has favorite worlds immediately to the left of its door icon.

@@ -31,4 +31,8 @@ public interface LogoutConfig extends Config
     @ConfigItem(position = 4, keyName = "checkmark", name = "Ready checkmark",
         description = "Show a green check when the estimated combat timer is clear")
     default boolean checkmark() { return true; }
+
+    @ConfigItem(position = 5, keyName = "tabBar", name = "Logout tab bar",
+        description = "Show a vertical cooldown bar on the left edge of the Logout tab")
+    default boolean tabBar() { return false; }
 }
