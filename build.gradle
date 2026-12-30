@@ -23,7 +23,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
-    from 'runelite-plugin.properties'
+    from 'runelite-plugin.properties', 'LICENSE'
 }
 
 tasks.register('run', JavaExec) {
