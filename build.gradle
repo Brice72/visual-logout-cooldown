@@ -1,0 +1,27 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    maven {
+        url = 'https://repo.runelite.net'
+        content { includeGroupByRegex('net[.]runelite.*') }
+    }
+    mavenCentral()
+}
+
+def runeLite = 'net.runelite:client:1.13.10'
+
+dependencies {
+    compileOnly runeLite
+    testImplementation runeLite
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release.set(11)
+}
+
+jar {
+    from 'runelite-plugin.properties'
+}
