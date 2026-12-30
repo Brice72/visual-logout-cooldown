@@ -5,6 +5,12 @@ in the World Switcher. A hit or block on your character starts a 16-tick timer
 (9.6 seconds). A green check means the estimate has expired. The server
 decides when you can log out.
 
+| Logout | World Switcher |
+|:---:|:---:|
+| ![15 ticks remaining beside Logout](docs/logout.png) | ![9 ticks remaining beside the door icon](docs/world-switcher.png) |
+
+![Green check beside Logout after the timer expires](docs/ready.png)
+
 ## Settings
 
 - Show ticks, seconds or both. Ticks appear above seconds.
