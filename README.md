@@ -11,3 +11,9 @@ on your character. It disappears at zero. The server decides when you can log ou
 
 Run `gradle clean build` with JDK 11 and Gradle 8.14.3.
 The tests run without launching RuneLite. The plugin JAR is written to `build/libs/`.
+
+## Development
+
+Run `gradle run` to launch RuneLite in developer mode with the plugin loaded.
+Settings, cache and sessions use a separate `.dev-home/` directory.
+The client connects to live services. The unit tests require no game account.

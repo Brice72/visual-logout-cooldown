@@ -25,3 +25,11 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     from 'runelite-plugin.properties'
 }
+
+tasks.register('run', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.visuallogoutcooldown.DevClient'
+    enableAssertions = true
+    environment.keySet().removeAll { it.startsWith('JX_') }
+}

@@ -11,6 +11,16 @@ import static org.junit.Assert.assertTrue;
 public class LogoutOverlayTest
 {
     @Test
+    public void openingLogoutMidwayShowsOnlyTheRemainingTicks()
+    {
+        LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {});
+        overlay.restart(100);
+        assertEquals(8, overlay.remaining(108));
+        assertEquals(5, overlay.remaining(111));
+        assertEquals(0, overlay.remaining(116));
+    }
+
+    @Test
     public void newHitRestartsTheFullDelay()
     {
         LogoutOverlay overlay = new LogoutOverlay(null, new LogoutConfig() {});
